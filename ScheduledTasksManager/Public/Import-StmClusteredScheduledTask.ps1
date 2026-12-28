@@ -45,6 +45,11 @@ function Import-StmClusteredScheduledTask {
         - ClusterWide: Task runs across the entire cluster
         This parameter is mandatory for all parameter sets.
 
+    .PARAMETER Resource
+        Specifies the cluster resource name for a resource-specific task. Required when TaskType is
+        ResourceSpecific and not permitted for AnyNode or ClusterWide. A directory import uses the same
+        resource name for every file.
+
     .PARAMETER TaskName
         Optionally overrides the task name extracted from the XML's RegistrationInfo/URI element. This
         parameter is only applicable to single file or XML string imports and cannot be used with the
@@ -94,6 +99,7 @@ function Import-StmClusteredScheduledTask {
             Path       = 'C:\Tasks\Task.xml'
             Cluster    = 'MyCluster.contoso.com'
             TaskType   = 'ResourceSpecific'
+            Resource   = 'MyResourceName'
             Credential = $credential
             Force      = $true
         }
@@ -172,6 +178,11 @@ function Import-StmClusteredScheduledTask {
         [Microsoft.PowerShell.Cmdletization.GeneratedTypes.ScheduledTask.ClusterTaskTypeEnum]
         $TaskType,
 
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
+        [string]
+        $Resource,
+
         [Parameter(Mandatory = $false, ParameterSetName = 'XmlFile')]
         [Parameter(Mandatory = $false, ParameterSetName = 'XmlString')]
         [ValidateNotNullOrEmpty()]
@@ -191,6 +202,15 @@ function Import-StmClusteredScheduledTask {
 
     begin {
         Write-Verbose "Starting Import-StmClusteredScheduledTask on cluster '$Cluster'"
+
+        $resourceErrorParameters = @{
+            TaskType          = $TaskType
+            ResourceSpecified = $PSBoundParameters.ContainsKey('Resource')
+        }
+        $resourceError = Get-StmClusteredTaskResourceError @resourceErrorParameters
+        if ($null -ne $resourceError) {
+            $PSCmdlet.ThrowTerminatingError($resourceError)
+        }
 
         # Validate file/directory exists based on parameter set
         if ($PSCmdlet.ParameterSetName -eq 'XmlFile') {
@@ -250,13 +270,13 @@ function Import-StmClusteredScheduledTask {
                 }
 
                 Import-SingleTask -XmlContent $xmlContent -Cluster $Cluster -TaskType $TaskType `
-                    -TaskNameOverride $TaskName -Credential $Credential -Force:$Force
+                    -Resource $Resource -TaskNameOverride $TaskName -Credential $Credential -Force:$Force
             }
 
             'XmlString' {
                 Write-Verbose 'Importing task from XML string'
                 Import-SingleTask -XmlContent $Xml -Cluster $Cluster -TaskType $TaskType `
-                    -TaskNameOverride $TaskName -Credential $Credential -Force:$Force
+                    -Resource $Resource -TaskNameOverride $TaskName -Credential $Credential -Force:$Force
             }
 
             'Directory' {
@@ -306,6 +326,7 @@ function Import-StmClusteredScheduledTask {
                             XmlContent  = $xmlContent
                             Cluster     = $Cluster
                             TaskType    = $TaskType
+                            Resource    = $Resource
                             Credential  = $Credential
                             Force       = $Force
                             ErrorAction = 'Stop'
@@ -374,6 +395,10 @@ function Import-SingleTask {
         [Parameter(Mandatory = $true)]
         [Microsoft.PowerShell.Cmdletization.GeneratedTypes.ScheduledTask.ClusterTaskTypeEnum]
         $TaskType,
+
+        [Parameter(Mandatory = $false)]
+        [string]
+        $Resource,
 
         [Parameter(Mandatory = $false)]
         [string]
@@ -492,6 +517,9 @@ function Import-SingleTask {
                 CimSession  = $cimSession
                 TaskType    = $TaskType
                 ErrorAction = 'Stop'
+            }
+            if ($Resource) {
+                $registerParams['Resource'] = $Resource
             }
             $result = Register-ClusteredScheduledTask @registerParams
             Write-Verbose "Successfully imported task '$effectiveTaskName'"

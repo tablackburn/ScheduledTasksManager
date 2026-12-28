@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Register-StmClusteredScheduledTask`: Added `-Resource` for resource-specific clustered tasks. The value is the cluster resource name, for example `MyResourceName`, and is forwarded to `Register-ClusteredScheduledTask` for both `-Xml` and `-XmlPath`. `-Resource` is required when `-TaskType` is `ResourceSpecific` and is rejected for `AnyNode` and `ClusterWide`.
+- `Import-StmClusteredScheduledTask`: Added the same `-Resource` parameter for file, XML string, and directory imports. A directory import uses one resource name for every file.
+- `Enable-StmClusteredScheduledTask` and `Set-StmClusteredScheduledTask`: Added `-Resource` and forward it when re-registering a resource-specific task. The cmdlets stop before removing the existing task when `-Resource` is missing for a resource-specific task, or when `-Resource` is supplied for an AnyNode or ClusterWide task.
+
 ## [0.11.4] - 2026-05-20
 
 ### Fixed

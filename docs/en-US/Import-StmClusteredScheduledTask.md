@@ -15,22 +15,22 @@ Imports clustered scheduled tasks from XML to a Windows failover cluster.
 ### XmlFile (Default)
 ```
 Import-StmClusteredScheduledTask -Path <String> -Cluster <String> -TaskType <ClusterTaskTypeEnum>
- [-TaskName <String>] [-Credential <PSCredential>] [-Force] [-ProgressAction <ActionPreference>] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+ [-Resource <String>] [-TaskName <String>] [-Credential <PSCredential>] [-Force]
+ [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### XmlString
 ```
 Import-StmClusteredScheduledTask -Xml <String> -Cluster <String> -TaskType <ClusterTaskTypeEnum>
- [-TaskName <String>] [-Credential <PSCredential>] [-Force] [-ProgressAction <ActionPreference>] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+ [-Resource <String>] [-TaskName <String>] [-Credential <PSCredential>] [-Force]
+ [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Directory
 ```
 Import-StmClusteredScheduledTask -DirectoryPath <String> -Cluster <String> -TaskType <ClusterTaskTypeEnum>
- [-Credential <PSCredential>] [-Force] [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm]
- [<CommonParameters>]
+ [-Resource <String>] [-Credential <PSCredential>] [-Force] [-ProgressAction <ActionPreference>] [-WhatIf]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -91,7 +91,7 @@ Imports a clustered scheduled task from an XML string variable.
 ### EXAMPLE 5
 ```
 $credential = Get-Credential
-Import-StmClusteredScheduledTask -Path 'C:\Tasks\Task.xml' -Cluster 'MyCluster.contoso.com' -TaskType 'ResourceSpecific' -Credential $credential -Force
+Import-StmClusteredScheduledTask -Path 'C:\Tasks\Task.xml' -Cluster 'MyCluster.contoso.com' -TaskType 'ResourceSpecific' -Resource 'MyResourceName' -Credential $credential -Force
 ```
 
 Imports a clustered scheduled task using specified credentials, replacing any existing task with the
@@ -188,6 +188,23 @@ Aliases:
 Accepted values: ResourceSpecific, AnyNode, ClusterWide
 
 Required: True
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Resource
+Specifies the cluster resource name for a resource-specific task. Required when TaskType is
+ResourceSpecific and not permitted for AnyNode or ClusterWide. A directory import uses the same
+resource name for every file.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
