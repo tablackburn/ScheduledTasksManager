@@ -33,8 +33,8 @@
         user's credentials will be used for the connection. This parameter is optional.
 
     .PARAMETER Resource
-        Specifies the cluster resource name for a resource-specific task. Required when the existing task
-        is ResourceSpecific and not permitted for AnyNode or ClusterWide.
+        Specifies the cluster resource name for a resource-specific task. Required when enabling a
+        ResourceSpecific task and not permitted when enabling an AnyNode or ClusterWide task.
 
     .EXAMPLE
         Enable-StmClusteredScheduledTask -TaskName "MyBackupTask" -Cluster "MyCluster"
@@ -164,6 +164,7 @@
             }
             $resourceError = Get-StmClusteredTaskResourceError @resourceErrorParameters
             if ($null -ne $resourceError) {
+                # ThrowTerminatingError bypasses this function's catch and reaches the caller unchanged.
                 $PSCmdlet.ThrowTerminatingError($resourceError)
             }
 

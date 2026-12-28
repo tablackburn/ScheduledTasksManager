@@ -355,6 +355,7 @@ function Set-StmClusteredScheduledTask {
             }
             $resourceError = Get-StmClusteredTaskResourceError @resourceErrorParameters
             if ($null -ne $resourceError) {
+                # ThrowTerminatingError bypasses this function's catch and reaches the caller unchanged.
                 $PSCmdlet.ThrowTerminatingError($resourceError)
             }
 

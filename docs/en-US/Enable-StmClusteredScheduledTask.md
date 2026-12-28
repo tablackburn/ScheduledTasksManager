@@ -134,8 +134,8 @@ Accept wildcard characters: False
 ```
 
 ### -Resource
-Specifies the cluster resource name for a resource-specific task. Required when the existing task
-is ResourceSpecific and not permitted for AnyNode or ClusterWide.
+Specifies the cluster resource name for a resource-specific task. Required when enabling a
+ResourceSpecific task and not permitted when enabling an AnyNode or ClusterWide task.
 
 ```yaml
 Type: String
