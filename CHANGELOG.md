@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
 ### Added
 
 - `Register-StmClusteredScheduledTask`: Added `-Resource` for resource-specific clustered tasks. The value is the cluster resource name, for example `MyResourceName`, and is forwarded to `Register-ClusteredScheduledTask` for both `-Xml` and `-XmlPath`. `-Resource` is required when `-TaskType` is `ResourceSpecific` and is rejected for `AnyNode` and `ClusterWide`.
