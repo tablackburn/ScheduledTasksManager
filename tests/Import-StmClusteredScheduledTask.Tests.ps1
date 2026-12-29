@@ -637,5 +637,28 @@ InModuleScope -ModuleName 'ScheduledTasksManager' {
                 $verboseOutput | Where-Object { $_ -match "Extracted task name from XML: 'TestTask'" } | Should -Not -BeNullOrEmpty
             }
         }
+
+        Context 'Resource parameter' {
+            BeforeEach {
+                $parameters = @{
+                    Xml      = $script:validXml
+                    Cluster  = 'TestCluster'
+                    TaskType = 'ResourceSpecific'
+                }
+            }
+
+            It 'Should forward Resource for a ResourceSpecific task' {
+                Import-StmClusteredScheduledTask @parameters -Resource 'MyResourceName'
+
+                Should -Invoke 'Register-ClusteredScheduledTask' -Times 1 -Exactly -ParameterFilter {
+                    $Resource -eq 'MyResourceName'
+                }
+            }
+
+            It 'Should require Resource for a ResourceSpecific task' {
+                { Import-StmClusteredScheduledTask @parameters } |
+                    Should -Throw -ErrorId 'ResourceParameterRequired*'
+            }
+        }
     }
 }

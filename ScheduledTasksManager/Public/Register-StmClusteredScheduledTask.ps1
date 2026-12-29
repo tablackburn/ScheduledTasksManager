@@ -33,6 +33,11 @@
         - ClusterWide: Task runs across the entire cluster
         This parameter is mandatory.
 
+    .PARAMETER Resource
+        Specifies the cluster resource name for a resource-specific task. Required when TaskType is
+        ResourceSpecific and not permitted for AnyNode or ClusterWide. After registration, the task's
+        Resource property contains the cluster resource identifier.
+
     .PARAMETER Credential
         Specifies credentials to use when connecting to the cluster. If not provided, the current user's credentials
         will be used for the connection.
@@ -111,12 +116,13 @@
             Cluster     = 'MyCluster'
             XmlPath     = 'C:\Tasks\MaintenanceTask.xml'
             TaskType    = 'ResourceSpecific'
+            Resource    = 'MyResourceName'
             Credential  = Get-Credential
         }
         Register-StmClusteredScheduledTask @parameters
 
         Registers a new clustered scheduled task named "MaintenanceTask" on cluster "MyCluster" using specified
-        credentials. The task is configured as resource-specific.
+        credentials. The task is tied to the cluster resource named "MyResourceName".
 
     .INPUTS
         None. You cannot pipe objects to Register-StmClusteredScheduledTask.
@@ -174,6 +180,11 @@
         $TaskType,
 
         [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
+        [string]
+        $Resource,
+
+        [Parameter(Mandatory = $false)]
         [ValidateNotNull()]
         [System.Management.Automation.PSCredential]
         [System.Management.Automation.Credential()]
@@ -182,6 +193,15 @@
 
     begin {
         Write-Verbose "Starting Register-StmClusteredScheduledTask for task '$TaskName' on cluster '$Cluster'"
+
+        $resourceErrorParameters = @{
+            TaskType          = $TaskType
+            ResourceSpecified = $PSBoundParameters.ContainsKey('Resource')
+        }
+        $resourceError = Get-StmClusteredTaskResourceError @resourceErrorParameters
+        if ($null -ne $resourceError) {
+            $PSCmdlet.ThrowTerminatingError($resourceError)
+        }
 
         if ($PSCmdlet.ParameterSetName -eq 'XmlFile') {
             try {
@@ -212,6 +232,9 @@
                 CimSession  = $cimSession
                 TaskType    = $TaskType
                 ErrorAction = 'Stop'
+            }
+            if ($Resource) {
+                $clusteredScheduledTaskParameters['Resource'] = $Resource
             }
             Register-ClusteredScheduledTask @clusteredScheduledTaskParameters
         }

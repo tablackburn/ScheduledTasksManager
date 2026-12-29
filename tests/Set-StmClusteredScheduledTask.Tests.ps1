@@ -457,6 +457,33 @@ InModuleScope 'ScheduledTasksManager' {
                     $TaskType -eq 'AnyNode'
                 }
             }
+
+            It 'Should forward Resource for a ResourceSpecific task' {
+                $parameters = @{
+                    TaskName = 'TestTask'
+                    Cluster  = 'TestCluster'
+                    TaskType = 'ResourceSpecific'
+                    Resource = 'MyResourceName'
+                    Confirm  = $false
+                }
+                Set-StmClusteredScheduledTask @parameters
+
+                Should -Invoke 'Register-StmClusteredScheduledTask' -Times 1 -Exactly -ParameterFilter {
+                    $Resource -eq 'MyResourceName'
+                }
+            }
+
+            It 'Should keep the task when Resource is missing for ResourceSpecific' {
+                $parameters = @{
+                    TaskName = 'TestTask'
+                    Cluster  = 'TestCluster'
+                    TaskType = 'ResourceSpecific'
+                    Confirm  = $false
+                }
+
+                { Set-StmClusteredScheduledTask @parameters } | Should -Throw -ErrorId 'ResourceParameterRequired*'
+                Should -Invoke 'Unregister-ClusteredScheduledTask' -Times 0 -Exactly
+            }
         }
 
         Context 'Pipeline Support' {

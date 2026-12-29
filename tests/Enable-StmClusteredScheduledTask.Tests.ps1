@@ -140,11 +140,32 @@ InModuleScope 'ScheduledTasksManager' {
                     }
                 }
 
-                Enable-StmClusteredScheduledTask -TaskName 'TestTask' -Cluster 'TestCluster' -Confirm:$false
+                $parameters = @{
+                    TaskName = 'TestTask'
+                    Cluster  = 'TestCluster'
+                    Resource = 'MyResourceName'
+                    Confirm  = $false
+                }
+                Enable-StmClusteredScheduledTask @parameters
 
                 Should -Invoke 'Register-StmClusteredScheduledTask' -Times 1 -ParameterFilter {
-                    $TaskType -eq 'ResourceSpecific'
+                    $TaskType -eq 'ResourceSpecific' -and $Resource -eq 'MyResourceName'
                 }
+            }
+
+            It 'Should keep a ResourceSpecific task when Resource is missing' {
+                Mock -CommandName 'Get-StmClusteredScheduledTask' -MockWith {
+                    return [PSCustomObject]@{
+                        ClusteredScheduledTaskObject = [PSCustomObject]@{
+                            TaskName = 'TestTask'
+                            TaskType = 'ResourceSpecific'
+                        }
+                    }
+                }
+
+                { Enable-StmClusteredScheduledTask -TaskName 'TestTask' -Cluster 'TestCluster' -Confirm:$false } |
+                    Should -Throw -ErrorId 'ResourceParameterRequired*'
+                Should -Invoke 'Unregister-ClusteredScheduledTask' -Times 0 -Exactly
             }
         }
 

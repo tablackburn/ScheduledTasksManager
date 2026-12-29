@@ -58,5 +58,38 @@ InModuleScope -ModuleName 'ScheduledTasksManager' {
             $result = Register-StmClusteredScheduledTask @parameters
             $result.TaskName | Should -Be 'MockedTaskNameFromXmlFile'
         }
+
+        Context 'Resource parameter' {
+            BeforeEach {
+                $parameters = @{
+                    TaskName = 'TestTask'
+                    Cluster  = 'TestCluster'
+                    Xml      = '<Task></Task>'
+                    TaskType = 'ResourceSpecific'
+                }
+            }
+
+            It 'Should forward Resource for a ResourceSpecific task' {
+                Register-StmClusteredScheduledTask @parameters -Resource 'MyResourceName'
+
+                Should -Invoke 'Register-ClusteredScheduledTask' -Times 1 -Exactly -ParameterFilter {
+                    $TaskType -eq 'ResourceSpecific' -and $Resource -eq 'MyResourceName'
+                }
+            }
+
+            It 'Should require Resource for a ResourceSpecific task' {
+                { Register-StmClusteredScheduledTask @parameters } |
+                    Should -Throw -ErrorId 'ResourceParameterRequired*'
+                Should -Invoke 'Register-ClusteredScheduledTask' -Times 0 -Exactly
+            }
+
+            It 'Should reject Resource for a <_> task' -ForEach @('AnyNode', 'ClusterWide') {
+                $parameters['TaskType'] = $_
+
+                { Register-StmClusteredScheduledTask @parameters -Resource 'MyResourceName' } |
+                    Should -Throw -ErrorId 'ResourceParameterNotPermitted*'
+                Should -Invoke 'Register-ClusteredScheduledTask' -Times 0 -Exactly
+            }
+        }
     }
 }

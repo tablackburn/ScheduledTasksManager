@@ -32,6 +32,10 @@
         Specifies credentials to use when connecting to the cluster. If not provided, the current
         user's credentials will be used for the connection. This parameter is optional.
 
+    .PARAMETER Resource
+        Specifies the cluster resource name for a resource-specific task. Required when enabling a
+        ResourceSpecific task and not permitted when enabling an AnyNode or ClusterWide task.
+
     .EXAMPLE
         Enable-StmClusteredScheduledTask -TaskName "MyBackupTask" -Cluster "MyCluster"
 
@@ -101,7 +105,12 @@
         [ValidateNotNull()]
         [System.Management.Automation.PSCredential]
         [System.Management.Automation.Credential()]
-        $Credential = [System.Management.Automation.PSCredential]::Empty
+        $Credential = [System.Management.Automation.PSCredential]::Empty,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
+        [string]
+        $Resource
     )
 
     begin {
@@ -149,6 +158,16 @@
                 return
             }
 
+            $resourceErrorParameters = @{
+                TaskType          = $taskType
+                ResourceSpecified = $PSBoundParameters.ContainsKey('Resource')
+            }
+            $resourceError = Get-StmClusteredTaskResourceError @resourceErrorParameters
+            if ($null -ne $resourceError) {
+                # ThrowTerminatingError bypasses this function's catch and reaches the caller unchanged.
+                $PSCmdlet.ThrowTerminatingError($resourceError)
+            }
+
             if ($PSCmdlet.ShouldProcess("$TaskName on cluster $Cluster", 'Enable clustered scheduled task')) {
                 Write-Verbose "Unregistering clustered scheduled task '$TaskName'..."
                 $newStmCimSessionParameters = @{
@@ -170,6 +189,9 @@
                     Xml        = $taskXml
                     TaskType   = $taskType
                     Credential = $Credential
+                }
+                if ($Resource) {
+                    $registerStmClusteredScheduledTaskParameters['Resource'] = $Resource
                 }
                 Register-StmClusteredScheduledTask @registerStmClusteredScheduledTaskParameters
                 Write-Verbose "Clustered scheduled task '$TaskName' has been enabled (re-registered)."

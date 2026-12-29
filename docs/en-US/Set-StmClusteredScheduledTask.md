@@ -16,16 +16,16 @@ Modifies a clustered scheduled task in a Windows failover cluster.
 ```
 Set-StmClusteredScheduledTask -TaskName <String> -Cluster <String> [-Action <CimInstance[]>]
  [-Trigger <CimInstance[]>] [-Settings <CimInstance>] [-Principal <CimInstance>] [-User <String>]
- [-Password <String>] [-TaskType <ClusterTaskTypeEnum>] [-Credential <PSCredential>] [-PassThru]
- [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
+ [-Password <String>] [-TaskType <ClusterTaskTypeEnum>] [-Resource <String>] [-Credential <PSCredential>]
+ [-PassThru] [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByInputObject
 ```
 Set-StmClusteredScheduledTask -InputObject <CimInstance> -Cluster <String> [-Action <CimInstance[]>]
  [-Trigger <CimInstance[]>] [-Settings <CimInstance>] [-Principal <CimInstance>] [-User <String>]
- [-Password <String>] [-TaskType <ClusterTaskTypeEnum>] [-Credential <PSCredential>] [-PassThru]
- [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
+ [-Password <String>] [-TaskType <ClusterTaskTypeEnum>] [-Resource <String>] [-Credential <PSCredential>]
+ [-PassThru] [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -224,6 +224,23 @@ with User or Password parameters.
 
 ```yaml
 Type: CimInstance
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Resource
+Specifies the cluster resource name for a resource-specific task. Required when the task type
+being re-registered is ResourceSpecific and not permitted for AnyNode or ClusterWide. Use it
+together with at least one modification parameter.
+
+```yaml
+Type: String
 Parameter Sets: (All)
 Aliases:
 

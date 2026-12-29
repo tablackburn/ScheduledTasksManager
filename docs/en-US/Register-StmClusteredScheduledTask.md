@@ -15,15 +15,15 @@ Registers a new clustered scheduled task on a Windows failover cluster.
 ### XmlString (Default)
 ```
 Register-StmClusteredScheduledTask -TaskName <String> -Cluster <String> -Xml <String>
- -TaskType <ClusterTaskTypeEnum> [-Credential <PSCredential>] [-ProgressAction <ActionPreference>] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+ -TaskType <ClusterTaskTypeEnum> [-Resource <String>] [-Credential <PSCredential>]
+ [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### XmlFile
 ```
 Register-StmClusteredScheduledTask -TaskName <String> -Cluster <String> -XmlPath <String>
- -TaskType <ClusterTaskTypeEnum> [-Credential <PSCredential>] [-ProgressAction <ActionPreference>] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+ -TaskType <ClusterTaskTypeEnum> [-Resource <String>] [-Credential <PSCredential>]
+ [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -101,11 +101,11 @@ The task is configured to run cluster-wide.
 ### EXAMPLE 3
 ```
 $creds = Get-Credential
-Register-StmClusteredScheduledTask -TaskName "MaintenanceTask" -Cluster "MyCluster" -XmlPath "C:\Tasks\MaintenanceTask.xml" -TaskType "ResourceSpecific" -Credential $creds
+Register-StmClusteredScheduledTask -TaskName "MaintenanceTask" -Cluster "MyCluster" -XmlPath "C:\Tasks\MaintenanceTask.xml" -TaskType "ResourceSpecific" -Resource "MyResourceName" -Credential $creds
 ```
 
 Registers a new clustered scheduled task named "MaintenanceTask" on cluster "MyCluster" using specified credentials.
-The task is configured as resource-specific.
+The task is tied to the cluster resource named "MyResourceName".
 
 ## PARAMETERS
 
@@ -192,6 +192,23 @@ Aliases:
 Accepted values: ResourceSpecific, AnyNode, ClusterWide
 
 Required: True
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Resource
+Specifies the cluster resource name for a resource-specific task. Required when TaskType is
+ResourceSpecific and not permitted for AnyNode or ClusterWide. After registration, the task's
+Resource property contains the cluster resource identifier.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False

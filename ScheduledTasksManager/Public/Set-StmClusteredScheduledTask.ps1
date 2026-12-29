@@ -79,6 +79,11 @@ function Set-StmClusteredScheduledTask {
         - AnyNode: Task can run on any cluster node
         - ClusterWide: Task runs on all cluster nodes
 
+    .PARAMETER Resource
+        Specifies the cluster resource name for a resource-specific task. Required when the task type
+        being re-registered is ResourceSpecific and not permitted for AnyNode or ClusterWide. Use it
+        together with at least one modification parameter.
+
     .PARAMETER Credential
         Specifies credentials to use when connecting to the cluster. If not specified, the current user's
         credentials are used for the connection.
@@ -217,6 +222,11 @@ function Set-StmClusteredScheduledTask {
         $TaskType,
 
         [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
+        [string]
+        $Resource,
+
+        [Parameter(Mandatory = $false)]
         [ValidateNotNull()]
         [System.Management.Automation.PSCredential]
         [System.Management.Automation.Credential()]
@@ -339,6 +349,16 @@ function Set-StmClusteredScheduledTask {
                 $currentTask.ClusteredScheduledTaskObject.TaskType
             }
 
+            $resourceErrorParameters = @{
+                TaskType          = $effectiveTaskType
+                ResourceSpecified = $PSBoundParameters.ContainsKey('Resource')
+            }
+            $resourceError = Get-StmClusteredTaskResourceError @resourceErrorParameters
+            if ($null -ne $resourceError) {
+                # ThrowTerminatingError bypasses this function's catch and reaches the caller unchanged.
+                $PSCmdlet.ThrowTerminatingError($resourceError)
+            }
+
             # Load XML for modification
             [xml]$taskXmlDocument = $taskXml
 
@@ -397,6 +417,9 @@ function Set-StmClusteredScheduledTask {
                     Xml        = $modifiedXml
                     TaskType   = $effectiveTaskType
                     Credential = $Credential
+                }
+                if ($Resource) {
+                    $registerParams['Resource'] = $Resource
                 }
 
                 $null = Register-StmClusteredScheduledTask @registerParams
